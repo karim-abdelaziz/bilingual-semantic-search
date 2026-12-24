@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: search-service
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      data-source-properties:
+        # Plan every query with its actual values. A reused generic plan would parse the text form of the query vector
+        # again for every row it compares, which made a search several times slower.
+        prepareThreshold: 0
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        request.timeout.ms: 10000
+        delivery.timeout.ms: 20000
+    consumer:
+      group-id: search-service
+      auto-offset-reset: earliest
+      # Embedding is slow, so take few records per poll to stay well inside max.poll.interval.ms.
+      max-poll-records: 5
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The issuer is the public address inside every token. The key set may be read from an internal address.
+          issuer-uri: ${OIDC_ISSUER_URI}
+          jwk-set-uri: ${OIDC_JWK_SET_URI}
+          audiences: ${OIDC_AUDIENCE:bilingual-search}
+
+server:
+  port: ${SERVER_PORT:8082}
+
+embedding:
+  provider: ${EMBEDDING_PROVIDER:onnx-e5}
+  model-dir: ${EMBEDDING_MODEL_DIR}
+  batch-size: ${EMBEDDING_BATCH_SIZE:16}
+
+indexing:
+  chunk-max-chars: ${CHUNK_MAX_CHARS:600}
+  max-retries: ${INDEXING_MAX_RETRIES:3}
+  retry-initial-interval: ${INDEXING_RETRY_INITIAL_INTERVAL:1s}
+  retry-multiplier: ${INDEXING_RETRY_MULTIPLIER:2.0}
+
+search:
+  candidates: ${SEARCH_CANDIDATES:50}
+  rrf-k: ${SEARCH_RRF_K:60}
+  hnsw-ef-search: ${SEARCH_HNSW_EF_SEARCH:100}
+  bias-correction-min-chunks: ${SEARCH_BIAS_CORRECTION_MIN_CHUNKS:3}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

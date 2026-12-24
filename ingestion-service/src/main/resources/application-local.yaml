@@ -1,0 +1,14 @@
+# Local development only: matches .env.example and the ports published by compose.yaml.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:55432/ingestion
+    username: ingestion
+    password: ingestion-local-only
+  kafka:
+    bootstrap-servers: localhost:59092
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/bilingual-search
+          jwk-set-uri: http://localhost:8180/realms/bilingual-search/protocol/openid-connect/certs

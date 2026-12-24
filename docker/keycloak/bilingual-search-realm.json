@@ -1,0 +1,53 @@
+{
+  "realm": "bilingual-search",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Uploads documents, reads their status and searches" },
+      { "name": "reader", "description": "Searches" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "demo-cli",
+      "description": "Gets tokens from the command line. For the local demo only.",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "bilingual-search",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "demo-admin",
+      "enabled": true,
+      "email": "demo-admin@example.com",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Admin",
+      "realmRoles": ["admin"],
+      "credentials": [{ "type": "password", "value": "${DEMO_ADMIN_PASSWORD}" }]
+    },
+    {
+      "username": "demo-reader",
+      "enabled": true,
+      "email": "demo-reader@example.com",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Reader",
+      "realmRoles": ["reader"],
+      "credentials": [{ "type": "password", "value": "${DEMO_READER_PASSWORD}" }]
+    }
+  ]
+}

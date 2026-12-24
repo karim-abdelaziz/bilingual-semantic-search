@@ -1,0 +1,15 @@
+# Local development only: matches .env.example and the ports published by compose.yaml.
+# EMBEDDING_MODEL_DIR still has to point at a folder with model.onnx and tokenizer.json (see the README).
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:55432/search
+    username: search
+    password: search-local-only
+  kafka:
+    bootstrap-servers: localhost:59092
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/bilingual-search
+          jwk-set-uri: http://localhost:8180/realms/bilingual-search/protocol/openid-connect/certs

@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: ingestion-service
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  servlet:
+    multipart:
+      # Uploaded text travels inside the Kafka event, so it must stay well below the broker's 1 MB record limit.
+      max-file-size: ${MAX_UPLOAD_SIZE:256KB}
+      max-request-size: 1MB
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        request.timeout.ms: 10000
+        delivery.timeout.ms: 20000
+    consumer:
+      group-id: ingestion-service
+      auto-offset-reset: earliest
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The issuer is the public address inside every token. The key set may be read from an internal address.
+          issuer-uri: ${OIDC_ISSUER_URI}
+          jwk-set-uri: ${OIDC_JWK_SET_URI}
+          audiences: ${OIDC_AUDIENCE:bilingual-search}
+
+server:
+  port: ${SERVER_PORT:8081}
+
+outbox:
+  poll-interval: ${OUTBOX_POLL_INTERVAL:500ms}
+  batch-size: ${OUTBOX_BATCH_SIZE:20}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
