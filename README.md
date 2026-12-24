@@ -295,3 +295,7 @@ Docker Compose reads its passwords and host ports from `.env`; [`.env.example`](
 ## Continuous integration
 
 [`ci.yaml`](.github/workflows/ci.yaml) runs `mvn verify` and builds both images on every push and pull request. The images are built without the model, which avoids a 490 MB download each time, and are not published.
+
+## License
+
+[MIT](LICENSE). The embedding model and the benchmark dataset are downloaded separately and keep their own licenses.
